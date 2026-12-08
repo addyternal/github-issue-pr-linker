@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>GitHub PR Issue Linker</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M9 6.5 6.5 9a3.54 3.54 0 0 0 5 5l1.25-1.25m2.25 4.75 2.5-2.5a3.54 3.54 0 0 0-5-5L11.25 11.25"/></svg>
+        </div>
+        <div>
+          <h1>PR Issue Linker</h1>
+          <p>Connect referenced issues to pull requests.</p>
+        </div>
+      </header>
+
+      <section class="card config-card">
+        <div class="section-heading">
+          <span>Repository</span>
+          <span class="step">01</span>
+        </div>
+        <div class="repo-row">
+          <label>Owner<input id="owner" placeholder="github-owner" autocomplete="off" spellcheck="false" /></label>
+          <span class="slash">/</span>
+          <label>Repository<input id="repo" placeholder="repository" autocomplete="off" spellcheck="false" /></label>
+        </div>
+        <p id="repo-source" class="repo-source"></p>
+      </section>
+
+      <section class="card">
+        <div class="section-heading">
+          <span>Pull request states</span>
+          <span class="step">02</span>
+        </div>
+        <div class="choice-grid">
+          <label class="choice"><input id="state-open" type="checkbox" value="open" /><span class="check"></span><span><b>Open</b><small>Currently active PRs</small></span></label>
+          <label class="choice"><input id="state-merged" type="checkbox" value="merged" /><span class="check"></span><span><b>Merged</b><small>Completed PRs</small></span></label>
+        </div>
+        <div id="merged-date-panel" class="date-filter" hidden>
+          <label for="merged-date-preset">Merged since</label>
+          <select id="merged-date-preset">
+            <option value="">All dates</option>
+            <option value="today">Today</option>
+            <option value="yesterday">Yesterday</option>
+            <option value="this_week">This week</option>
+            <option value="last_week">Last week</option>
+            <option value="this_month">This month</option>
+            <option value="last_month">Last month</option>
+            <option value="custom">Custom</option>
+          </select>
+          <div id="custom-date-range" class="custom-date-range" hidden>
+            <label>Start date<input id="merged-start" type="date" /></label>
+          </div>
+          <p id="merged-date-preview" class="date-preview"></p>
+        </div>
+        <label class="toggle-row">
+          <span><b>Dry run</b><small>Preview changes without linking issues</small></span>
+          <input id="dry-run" type="checkbox" /><span class="toggle"></span>
+        </label>
+      </section>
+
+      <details class="card advanced">
+        <summary><span>Advanced timing</span><span class="chevron">⌄</span></summary>
+        <div class="advanced-grid">
+          <label>Page timeout <span><input id="page-timeout" type="number" min="5000" step="1000" /><em>ms</em></span></label>
+          <label>UI timeout <span><input id="ui-timeout" type="number" min="2000" step="500" /><em>ms</em></span></label>
+          <label>Typing delay <span><input id="typing-delay" type="number" min="0" step="10" /><em>ms</em></span></label>
+          <label>Result delay <span><input id="result-delay" type="number" min="0" step="100" /><em>ms</em></span></label>
+        </div>
+      </details>
+
+      <div id="notice" class="notice" role="status" hidden></div>
+
+      <section id="run-panel" class="run-panel" hidden>
+        <div class="run-top">
+          <span id="status-dot" class="status-dot"></span>
+          <div><b id="status-title">Ready</b><small id="status-detail"></small></div>
+          <span id="progress-count"></span>
+        </div>
+        <div class="progress"><span id="progress-bar"></span></div>
+        <div id="results" class="results"></div>
+        <div id="final-summary" class="final-summary" hidden>
+          <div class="summary-stats">
+            <div><strong id="stat-processed">0</strong><span>Processed</span></div>
+            <div><strong id="stat-updated">0</strong><span>Updated</span></div>
+            <div><strong id="stat-skipped">0</strong><span>Skipped</span></div>
+            <div><strong id="stat-planned">0</strong><span>Planned</span></div>
+            <div><strong id="stat-errors">0</strong><span>Errors</span></div>
+          </div>
+          <details id="updated-details" class="updated-details">
+            <summary><span>Pull requests actually updated</span><strong id="updated-count">0</strong></summary>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>PR</th><th>Title</th><th>Issues linked</th></tr></thead>
+                <tbody id="updated-rows"></tbody>
+              </table>
+              <p id="no-updates" class="no-updates">No pull requests were updated.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <details id="history-details" class="card history-card" open>
+        <summary><span>Run history</span><strong id="history-count">0</strong></summary>
+        <div id="history-list" class="history-list"></div>
+        <p id="history-empty" class="history-empty">No completed runs yet.</p>
+      </details>
+
+      <footer>
+        <button id="start" class="primary"><span>Run linker</span><span aria-hidden="true">→</span></button>
+        <button id="cancel" class="secondary" hidden>Stop run</button>
+        <p>Runs in the active tab. Keep it open while the linker works.</p>
+      </footer>
+    </main>
+    <script src="date-ranges.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
